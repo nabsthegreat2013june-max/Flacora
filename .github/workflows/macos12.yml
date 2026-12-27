@@ -1,0 +1,29 @@
+name: Build macOS 12 Intel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos-x64:
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      CARGO_BUILD_TARGET: "x86_64-apple-darwin"
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain & x86_64 target
+        run: |
+          rustup show
+          rustup target add x86_64-apple-darwin
+
+      - name: Build and package macOS DMG
+        run: cargo xtask
+
+      - name: Upload macOS Intel DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flacora-macos-12-x64
+          path: dist/macos-x64/*.dmg
